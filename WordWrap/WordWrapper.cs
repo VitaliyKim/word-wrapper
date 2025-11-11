@@ -125,8 +125,11 @@ namespace WordWrap
                 else
                 {
                     // No whitespace in window: hard split at width
-                    AppendLineSegmentWithSeparator(destination, line.Slice(index, width), ref isFirstSegment);
-                    index += width;
+                    var isWrappedByWhitespace = char.IsWhiteSpace(line[width]);
+                    var hardWidth = isWrappedByWhitespace ? width : width - 1;
+                    var separator = isWrappedByWhitespace ? null : "-";
+                    AppendLineSegmentWithSeparator(destination, line.Slice(index, hardWidth), ref isFirstSegment, separator);
+                    index += hardWidth;
                     // Skip any whitespace that may follow the hard split
                     while (index < lineLength && char.IsWhiteSpace(line[index])) index++;
                 }
@@ -138,7 +141,7 @@ namespace WordWrap
         /// of the current line, inserts a '\n' separator before the segment text.
         /// </summary>
         private static void AppendLineSegmentWithSeparator(StringBuilder destination, ReadOnlySpan<char> segment,
-            ref bool isFirstSegment)
+            ref bool isFirstSegment, string? separator = null)
         {
             if (!isFirstSegment)
                 destination.Append('\n');
@@ -146,7 +149,11 @@ namespace WordWrap
                 isFirstSegment = false;
 
             if (segment.Length > 0)
+            {
                 destination.Append(segment);
+                if (separator != null)
+                    destination.Append(separator);
+            }
         }
     }
 }
