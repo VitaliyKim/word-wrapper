@@ -43,30 +43,30 @@ namespace WordWrap
 
             // Heuristic capacity: original length + a small overhead for inserted newlines
             var sb = new StringBuilder(text.Length + Math.Min(text.Length / Math.Max(1, width), 4096));
-            var span = text.AsSpan();
+            var textSpan = text.AsSpan();
 
-            int i = 0;
-            while (i < span.Length)
+            int textSpanindex = 0;
+            while (textSpanindex < textSpan.Length)
             {
                 // Identify next physical line (CR, LF, or CRLF)
-                int lineStart = i;
-                while (i < span.Length && span[i] != '\n' && span[i] != '\r')
+                int lineStart = textSpanindex;
+                while (textSpanindex < textSpan.Length && textSpan[textSpanindex] != '\n' && textSpan[textSpanindex] != '\r')
                 {
-                    i++;
+                    textSpanindex++;
                 }
 
-                var line = span.Slice(lineStart, i - lineStart);
+                var line = textSpan.Slice(lineStart, textSpanindex - lineStart);
 
                 AppendWrappedLineSegments(sb, line, width);
 
                 // Normalize any encountered newline to a single '\n'
-                if (i < span.Length)
+                if (textSpanindex < textSpan.Length)
                 {
                     sb.Append('\n');
-                    if (span[i] == '\r' && i + 1 < span.Length && span[i + 1] == '\n')
-                        i += 2;
+                    if (textSpan[textSpanindex] == '\r' && textSpanindex + 1 < textSpan.Length && textSpan[textSpanindex + 1] == '\n')
+                        textSpanindex += 2;
                     else
-                        i += 1;
+                        textSpanindex += 1;
                 }
             }
 
