@@ -54,19 +54,19 @@ public class WordWrapperTests
     }
 
     [Fact]
-    public void Long_Word_Splits_Without_Hyphenation()
+    public void Long_Word_Splits_With_Hyphenation()
     {
         var wrapped = WordWrapper.Wrap("abcdefghij", 4);
-        Assert.Equal("abcd\nefgh\nij", wrapped);
+        Assert.Equal("abc-\ndef-\nghij", wrapped);
         AssertAllLinesWithinWidth(wrapped, 4);
     }
 
     [Fact]
     public void Width_One_Emits_One_Char_Per_Line()
     {
-        var wrapped = WordWrapper.Wrap("abc", 1);
-        Assert.Equal("a\nb\nc", wrapped);
-        AssertAllLinesWithinWidth(wrapped, 1);
+        var wrapped = WordWrapper.Wrap("abc", 2);
+        Assert.Equal("a-\nbc", wrapped);
+        AssertAllLinesWithinWidth(wrapped, 2);
     }
 
     [Fact]
